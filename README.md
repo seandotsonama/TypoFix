@@ -1,6 +1,6 @@
 # TypoFix
 
-TypoFix is a macOS background app that corrects spelling, grammar, punctuation, and capitalization in the text you’re editing. It uses Apple’s on-device language model and is designed to preserve your word choice, tone, and formatting.
+TypoFix is a macOS menu bar app that corrects spelling, grammar, punctuation, and capitalization in the text you’re editing. It uses Apple’s on-device language model and is designed to preserve your word choice, tone, and formatting.
 
 ## Requirements
 
@@ -23,9 +23,23 @@ open "$app"
 
 Select the text you want to correct and press **⌘⇧Space**. With no selection, TypoFix tries to correct the entire focused field. The first time you use the shortcut, macOS may prompt you to grant Accessibility permission. Enable it and press the shortcut again.
 
-If **⌘⇧Space** opens the screenshot menu, check **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**. If a screenshot action uses the same keys, double-click its key combination to change it or clear its checkbox to disable it. [Apple’s guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac)
+TypoFix corrects each line on its own and puts the text back with the same line breaks, blank lines and indentation.
 
-A compiled release of TypoFix is planned with an option to change the shortcut in the app.
+## Menu bar
+
+TypoFix shows a white circle with a **T** in the menu bar. It turns red while a fix is running and shows a red **!** for two seconds when a fix fails. Click it for these options.
+
+- **Enabled** turns the shortcut on and off. The icon is dimmed while TypoFix is off.
+- **Change Shortcut…** opens a window that records the next key combination you press and uses it as the trigger. The combination must include ⌘, ⌃ or ⌥. Esc cancels.
+- **Undo Last Fix** puts the original text back. Use it in the app where the fix was made, before you edit the text further.
+- **Start at Login** opens TypoFix when you log in.
+- **Quit TypoFix** stops it.
+
+The shortcut and the on/off choice are kept when TypoFix restarts.
+
+If **⌘⇧Space** opens the screenshot menu, check **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**. If a screenshot action uses the same keys, double-click its key combination to change it or clear its checkbox to disable it. You can also pick a different shortcut for TypoFix from its menu. [Apple’s guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac)
+
+A compiled release of TypoFix is planned.
 
 TypoFix uses the clipboard in the ChatGPT desktop app and as a fallback in other apps. It restores your clipboard contents when the operation finishes.
 
@@ -35,7 +49,7 @@ To proofread a string in Terminal, run the built executable with the text as an 
 ./data/build/TypoFix.app/Contents/MacOS/TypoFix 'teh parts shiped yesterday'
 ```
 
-The deployment files in `Source/ops/` reference a local login agent and signing setup. The shared deployment script expects `ops/` at the repository root. Use the build commands above with the current layout.
+The files in `ops/` deploy TypoFix on the author’s Mac with a local signing certificate and a login agent. You don’t need them to build or package the app.
 
 ## Package as a DMG
 
@@ -61,6 +75,6 @@ On the other Mac:
 1. Open `TypoFix.dmg` and drag TypoFix to Applications.
 2. Open TypoFix from Applications. macOS blocks it because the app is not notarized by Apple. Go to **System Settings → Privacy & Security**, find the message about TypoFix, and click **Open Anyway**.
 3. Press **⌘⇧Space**. Grant Accessibility permission when macOS asks, then press the shortcut again.
-4. To start TypoFix at login, add it under **System Settings → General → Login Items & Extensions → Open at Login**.
+4. To start TypoFix at login, click its menu bar icon and choose **Start at Login**.
 
-TypoFix has no window or Dock icon. To quit it, use Activity Monitor.
+TypoFix has no Dock icon. To quit it, click its menu bar icon and choose **Quit TypoFix**.
