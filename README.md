@@ -1,16 +1,92 @@
 # TypoFix
 
-TypoFix is a macOS menu bar app that corrects spelling, grammar, punctuation, and capitalization in the text you’re editing. It uses Apple’s on-device language model and is designed to preserve your word choice, tone, and formatting.
+You type the message. You hit send. Then you see "teh" sitting there in front of forty coworkers, and now you get to decide whether editing it makes you look careful or just draws a circle around it.
 
-## Requirements
+I got tired of making that decision. So I built a button.
 
-- A Mac running macOS 26 or later with the Apple Intelligence on-device model available. [Apple’s model availability guide](https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models)
-- Apple’s Swift toolchain with the macOS 26 SDK or later to build from source.
-- Accessibility permission in **System Settings → Privacy & Security → Accessibility** to use the shortcut.
+**TypoFix is a tiny Mac menu bar app that fixes the spelling, grammar, punctuation and capitalization in whatever you are typing, wherever you are typing it.** Select the text, press a shortcut, keep moving. It runs on Apple Intelligence, on your Mac, so nothing you write goes anywhere.
 
-## Build and run
+[▶ Watch the 29-second demo](TypoFix%20demo.mp4)
 
-From the repository root, build and open a local copy of the app.
+## Will it run on my Mac? (Read this first)
+
+Three things have to be true. All three.
+
+1. **An Apple silicon Mac.** M1 or newer. Intel Macs cannot run Apple Intelligence, so they cannot run this.
+2. **macOS 26 or later.** TypoFix is built for macOS 26. I have only tested it on macOS 27.2. Anything older does not have the on-device language model TypoFix talks to.
+3. **Apple Intelligence turned ON.** System Settings → Apple Intelligence & Siri. If it is off (or still downloading its model), TypoFix has nothing to think with. It will beep, flash a red **!** and leave your text alone.
+
+No account. No subscription. No API (Application Programming Interface) key. If those three boxes are checked, you are done shopping.
+
+## Install it (two minutes, one scary dialog)
+
+1. **Download** `TypoFix.dmg` from the [latest release](https://github.com/seandotsonama/TypoFix/releases/latest).
+2. **Open it** and drag TypoFix onto the Applications folder.
+3. **Open TypoFix** from Applications. macOS will refuse. Go to System Settings → Privacy & Security, find the message about TypoFix, and click **Open Anyway**.
+
+Disclosure: macOS refuses because the app is not notarized by Apple. Notarizing costs $99 a year and this is a free tool. You only have to click Open Anyway once.
+
+## First run: it asks you two things
+
+1. **Pick your shortcut.** A small window opens and waits. Press the key combination you want to trigger a fix (it has to include ⌘, ⌃ or ⌥). Press Esc to keep the default, **⇧⌘Space**.
+2. **Give it permission.** macOS will tell you TypoFix "would like to control this Mac." That sounds worse than it is. TypoFix needs Accessibility permission to read the text you selected and put the corrected version back. Open System Settings → Privacy & Security → Accessibility and turn TypoFix on.
+
+That is the whole setup. A white circle with a **T** is now sitting in your menu bar.
+
+Pro tip: if **⇧⌘Space** opens the screenshot menu, macOS already gave those keys to something else. Either pick a different shortcut for TypoFix, or free them up in System Settings → Keyboard → Keyboard Shortcuts → Screenshots. ([Apple's guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac))
+
+Note: if an older copy of TypoFix is still listed under Accessibility, the new one removes that stale entry when it starts without permission. You turn on one switch, not two.
+
+## Using it
+
+Select the text. Press your shortcut. That's it.
+
+Nothing selected? TypoFix fixes the entire field you are typing in.
+
+The **T** turns red while it works and goes back to white when it is done. A sentence takes about a third of a second. A nine-line email took 2.1 seconds on my Mac.
+
+Click the **T** for the rest:
+
+- **Fix Typos** does the same thing as the shortcut, for the days you forget the shortcut.
+- **Enabled** turns the shortcut on and off. The icon dims while it is off.
+- **Change Shortcut…** records a new key combination.
+- **Undo Last Fix** puts your original text back. Use it in the same app, before you type anything else.
+- **Start at Login** opens TypoFix when you log in.
+- **Quit TypoFix** does what it says.
+
+## How it works (no magic, some plumbing)
+
+1. **It grabs your text.** Through macOS Accessibility when the app allows it. When the app does not (the ChatGPT desktop app, for one), it copies the text and puts your clipboard back the way it found it afterwards.
+2. **It hands each line to Apple's on-device language model** with exactly one job: fix the errors, change nothing else. Not your word choice. Not your tone. Not your formatting.
+3. **It puts the corrected text back** where it found it, with your line breaks, blank lines and indentation intact.
+
+All of that happens on your Mac. There is no server. I could not read your text if I wanted to, and I don't want to.
+
+"But Sean, what if I select a sentence that tells the AI to do something?" Fair question. TypoFix tells the model to proofread and never to answer. Select "write a poem about cats" and you get "Write a poem about cats." back, with a capital letter and a period... not a poem. And if the model ever returns something wildly longer or shorter than what you wrote, TypoFix throws that answer away and keeps your line as it was.
+
+## What it won't do
+
+To be fair to every grammar tool that costs money:
+
+- **It is a small model, not an editor.** It catches "teh," "their" for "there," the missing capital and the stray comma. It will sometimes miss a real word used wrong, and once in a while it changes a word you meant. That is what Undo Last Fix is for.
+- **It works one line at a time.** That is how your blank lines survive. It also means a sentence hard-wrapped across two lines gets fixed as two fragments.
+- **It is not built for Terminal windows.** Text fields, yes. Command lines, no.
+- **It does not explain itself.** No red squiggles, no lecture about the Oxford comma. It fixes the text and gets out of the way.
+
+## Uninstall
+
+1. Click the **T** and turn off **Start at Login** (if you turned it on).
+2. Click the **T** and choose **Quit TypoFix**.
+3. Drag TypoFix from Applications to the Trash.
+4. In System Settings → Privacy & Security → Accessibility, select TypoFix and click **−**.
+
+Optional: `defaults delete local.typofix` in Terminal erases the saved shortcut. Then it is as if we never met.
+
+## For the tinkerers: build it yourself
+
+It is one Swift file. You need Apple's Swift toolchain with the macOS 26 SDK (Software Development Kit) or later.
+
+From the repository root, build and open a local copy:
 
 ```sh
 app="$PWD/data/build/TypoFix.app"
@@ -21,42 +97,13 @@ codesign --force --sign - "$app"
 open "$app"
 ```
 
-Select the text you want to correct and press **⌘⇧Space**. With no selection, TypoFix tries to correct the entire focused field. The first time TypoFix runs, it opens a window asking which shortcut to use, and macOS asks you to grant Accessibility permission. Press Esc in the window to keep **⌘⇧Space**. Turn TypoFix on in the Accessibility list, then use the shortcut.
-
-If an older copy of TypoFix is still listed under Accessibility, TypoFix removes that entry when it starts without permission, so the list shows only the current copy.
-
-TypoFix corrects each line on its own and puts the text back with the same line breaks, blank lines and indentation.
-
-## Menu bar
-
-TypoFix shows a white circle with a **T** in the menu bar. It turns red while a fix is running and shows a red **!** for two seconds when a fix fails. Click it for these options.
-
-- **Fix Typos** runs the fix on the app in front, the same as the shortcut.
-- **Enabled** turns the shortcut on and off. The icon is dimmed while TypoFix is off.
-- **Change Shortcut…** opens a window that records the next key combination you press and uses it as the trigger. The combination must include ⌘, ⌃ or ⌥. Esc cancels.
-- **Undo Last Fix** puts the original text back. Use it in the app where the fix was made, before you edit the text further.
-- **Start at Login** opens TypoFix when you log in.
-- **Quit TypoFix** stops it.
-
-The shortcut and the on/off choice are kept when TypoFix restarts.
-
-If **⌘⇧Space** opens the screenshot menu, check **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**. If a screenshot action uses the same keys, double-click its key combination to change it or clear its checkbox to disable it. You can also pick a different shortcut for TypoFix from its menu. [Apple’s guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac)
-
-A compiled release of TypoFix is planned.
-
-TypoFix uses the clipboard in the ChatGPT desktop app and as a fallback in other apps. It restores your clipboard contents when the operation finishes.
-
-To proofread a string in Terminal, run the built executable with the text as an argument. It prints the correction to standard output.
+To proofread a string in Terminal, run the executable with the text as an argument. It prints the correction and exits:
 
 ```sh
 ./data/build/TypoFix.app/Contents/MacOS/TypoFix 'teh parts shiped yesterday'
 ```
 
-The files in `ops/` deploy TypoFix on the author’s Mac with a local signing certificate and a login agent. You don’t need them to build or package the app.
-
-## Package as a DMG
-
-To install TypoFix on another Mac, build it for macOS 26 and package it as a disk image. The result is `data/TypoFix.dmg`. It runs on Apple silicon Macs.
+To package a disk image (DMG) for another Mac, build for macOS 26 and wrap it up. The result is `data/TypoFix.dmg`:
 
 ```sh
 app="$PWD/data/dmg/TypoFix.app"
@@ -71,13 +118,10 @@ hdiutil create -volname TypoFix -srcfolder data/dmg -ov -format UDZO data/TypoFi
 
 On macOS 27, `hdiutil` prints a deprecation warning and still creates the image.
 
-### Install from the DMG
+Note: macOS ties the Accessibility permission to the app's signature. Sign every build with the same certificate and the permission survives an update. Sign ad hoc (the `-` above) and every new build has to be granted permission again.
 
-On the other Mac:
+The files in `ops/` deploy TypoFix on my own Mac with a local signing certificate and a login agent. You don't need them to build or package the app.
 
-1. Open `TypoFix.dmg` and drag TypoFix to Applications.
-2. Open TypoFix from Applications. macOS blocks it because the app is not notarized by Apple. Go to **System Settings → Privacy & Security**, find the message about TypoFix, and click **Open Anyway**.
-3. Pick a shortcut in the window that opens, or press Esc to keep **⌘⇧Space**. Grant Accessibility permission when macOS asks.
-4. To start TypoFix at login, click its menu bar icon and choose **Start at Login**.
+## One last thing
 
-TypoFix has no Dock icon. To quit it, click its menu bar icon and choose **Quit TypoFix**.
+The message still goes out to forty people. It just doesn't take "teh" with it.
