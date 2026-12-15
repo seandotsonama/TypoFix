@@ -38,7 +38,7 @@ func press(_ key: Int) {
 @MainActor func copySelection() async -> String? {
     let before = NSPasteboard.general.changeCount
     press(kVK_ANSI_C)
-    for _ in 0..<10 {
+    for _ in 0..<40 {
         try? await Task.sleep(for: .milliseconds(50))
         if NSPasteboard.general.changeCount != before {
             return NSPasteboard.general.string(forType: .string)
@@ -107,8 +107,9 @@ func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
     guard fixed != text else { return }
     pasteboard.clearContents()
     pasteboard.setString(fixed, forType: .string)
+    try await Task.sleep(for: .milliseconds(100))
     press(kVK_ANSI_V)
-    try await Task.sleep(for: .milliseconds(300))
+    try await Task.sleep(for: .milliseconds(1000))
 }
 
 @MainActor func fixText() async {
@@ -123,7 +124,17 @@ func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
         return
     }
     do {
-        if try await fixInPlace() {
+        let bundleID = NSWorkspace.shared.frontmostApplication?
+            .bundleIdentifier ?? ""
+
+        let forceClipboard =
+            appName.lowercased().contains("chatgpt") ||
+            bundleID.lowercased().contains("chatgpt")
+
+        if forceClipboard {
+            try await fixViaClipboard()
+            NSLog("TypoFix: %@ via forced clipboard", appName)
+        } else if try await fixInPlace() {
             NSLog("TypoFix: %@ via accessibility", appName)
         } else {
             try await fixViaClipboard()
