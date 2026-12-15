@@ -117,6 +117,11 @@ func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
     defer { busy = false }
 
     let appName = NSWorkspace.shared.frontmostApplication?.localizedName ?? "unknown app"
+    guard AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) else {
+        NSLog("TypoFix: %@ skipped, no Accessibility permission", appName)
+        NSSound.beep()
+        return
+    }
     do {
         if try await fixInPlace() {
             NSLog("TypoFix: %@ via accessibility", appName)
