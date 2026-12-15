@@ -36,3 +36,31 @@ To proofread a string in Terminal, run the built executable with the text as an 
 ```
 
 The deployment files in `Source/ops/` reference a local login agent and signing setup. The shared deployment script expects `ops/` at the repository root. Use the build commands above with the current layout.
+
+## Package as a DMG
+
+To install TypoFix on another Mac, build it for macOS 26 and package it as a disk image. The result is `data/TypoFix.dmg`. It runs on Apple silicon Macs.
+
+```sh
+app="$PWD/data/dmg/TypoFix.app"
+rm -rf data/dmg
+mkdir -p "$app/Contents/MacOS"
+cp Source/Info.plist "$app/Contents/Info.plist"
+swiftc -O -swift-version 5 -target arm64-apple-macos26.0 Source/main.swift -o "$app/Contents/MacOS/TypoFix"
+codesign --force --sign - "$app"
+ln -s /Applications data/dmg/Applications
+hdiutil create -volname TypoFix -srcfolder data/dmg -ov -format UDZO data/TypoFix.dmg
+```
+
+On macOS 27, `hdiutil` prints a deprecation warning and still creates the image.
+
+### Install from the DMG
+
+On the other Mac:
+
+1. Open `TypoFix.dmg` and drag TypoFix to Applications.
+2. Open TypoFix from Applications. macOS blocks it because the app is not notarized by Apple. Go to **System Settings → Privacy & Security**, find the message about TypoFix, and click **Open Anyway**.
+3. Press **⌘⇧Space**. Grant Accessibility permission when macOS asks, then press the shortcut again.
+4. To start TypoFix at login, add it under **System Settings → General → Login Items & Extensions → Open at Login**.
+
+TypoFix has no window or Dock icon. To quit it, use Activity Monitor.
