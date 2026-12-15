@@ -30,6 +30,10 @@ func correct(_ text: String) async throws -> String {
     return lines.joined(separator: "\n")
 }
 
+if CommandLine.arguments.dropFirst().first == "--accessibility-status" {
+    exit(AXIsProcessTrusted() ? 0 : 1)
+}
+
 if CommandLine.arguments.count > 1 {
     print(try await correct(CommandLine.arguments[1]))
     exit(0)
@@ -40,7 +44,22 @@ if NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bu
     exit(0)
 }
 
+func run(_ path: String, _ arguments: [String]) -> Int32 {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: path)
+    process.arguments = arguments
+    do { try process.run() } catch { return -1 }
+    process.waitUntilExit()
+    return process.terminationStatus
+}
+
+if let bundleID = Bundle.main.bundleIdentifier, let executable = Bundle.main.executablePath,
+   run(executable, ["--accessibility-status"]) != 0 {
+    NSLog("TypoFix: no Accessibility permission, cleared old entry for %@: tccutil exit %d", bundleID, run("/usr/bin/tccutil", ["reset", "Accessibility", bundleID]))
+}
+
 let defaults = UserDefaults.standard
+let firstRun = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["keyCode"] == nil
 defaults.register(defaults: ["enabled": true, "keyCode": kVK_Space, "modifiers": cmdKey | shiftKey, "shortcutLabel": "⇧⌘Space"])
 
 struct LastFix {
@@ -227,6 +246,7 @@ for (index, code) in [kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6, kVK_F7, kV
 
 final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    let fixItem = NSMenuItem(title: "Fix Typos", action: #selector(fix), keyEquivalent: "")
     let enabledItem = NSMenuItem(title: "Enabled", action: #selector(toggleEnabled), keyEquivalent: "")
     let shortcutItem = NSMenuItem(title: "", action: #selector(changeShortcut), keyEquivalent: "")
     let undoItem = NSMenuItem(title: "Undo Last Fix", action: #selector(undo), keyEquivalent: "")
@@ -242,7 +262,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
-        for item in [enabledItem, shortcutItem, undoItem, loginItem, .separator(), quitItem] {
+        for item in [fixItem, .separator(), enabledItem, shortcutItem, undoItem, loginItem, .separator(), quitItem] {
             item.target = self
             menu.addItem(item)
         }
@@ -266,6 +286,13 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         defaults.set(!defaults.bool(forKey: "enabled"), forKey: "enabled")
         _ = applyHotKey()
         show(icon("T", .white, .black))
+    }
+
+    @objc func fix() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(200))
+            await fixText()
+        }
     }
 
     @objc func undo() {
@@ -308,7 +335,10 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         field.alignment = .center
         field.font = .systemFont(ofSize: 22)
         field.frame = NSRect(x: 20, y: 72, width: 280, height: 36)
-        let hint = NSTextField(wrappingLabelWithString: "Press the new shortcut. It must include ⌘, ⌃ or ⌥. Esc cancels.")
+        let saved = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["keyCode"] != nil
+        let hint = NSTextField(wrappingLabelWithString: saved
+            ? "Press the new shortcut. It must include ⌘, ⌃ or ⌥. Esc cancels."
+            : "Press the shortcut that should fix typos. It must include ⌘, ⌃ or ⌥. Esc keeps ⇧⌘Space.")
         hint.alignment = .center
         hint.frame = NSRect(x: 20, y: 14, width: 280, height: 44)
         window.contentView?.addSubview(field)
@@ -367,6 +397,9 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         recorder = nil
+        for key in ["keyCode", "modifiers", "shortcutLabel"] {
+            defaults.set(defaults.object(forKey: key), forKey: key)
+        }
         _ = applyHotKey()
     }
 }
@@ -380,5 +413,9 @@ InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
 }, 1, [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))], nil, nil)
 
 NSLog("TypoFix: shortcut %@ registered %d, enabled %d, accessibility trusted %d", defaults.string(forKey: "shortcutLabel") ?? "", applyHotKey() ? 1 : 0, defaults.bool(forKey: "enabled") ? 1 : 0, AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) ? 1 : 0)
+
+if firstRun {
+    DispatchQueue.main.async { controller.changeShortcut() }
+}
 
 app.run()

@@ -21,7 +21,9 @@ codesign --force --sign - "$app"
 open "$app"
 ```
 
-Select the text you want to correct and press **⌘⇧Space**. With no selection, TypoFix tries to correct the entire focused field. The first time you use the shortcut, macOS may prompt you to grant Accessibility permission. Enable it and press the shortcut again.
+Select the text you want to correct and press **⌘⇧Space**. With no selection, TypoFix tries to correct the entire focused field. The first time TypoFix runs, it opens a window asking which shortcut to use, and macOS asks you to grant Accessibility permission. Press Esc in the window to keep **⌘⇧Space**. Turn TypoFix on in the Accessibility list, then use the shortcut.
+
+If an older copy of TypoFix is still listed under Accessibility, TypoFix removes that entry when it starts without permission, so the list shows only the current copy.
 
 TypoFix corrects each line on its own and puts the text back with the same line breaks, blank lines and indentation.
 
@@ -29,6 +31,7 @@ TypoFix corrects each line on its own and puts the text back with the same line 
 
 TypoFix shows a white circle with a **T** in the menu bar. It turns red while a fix is running and shows a red **!** for two seconds when a fix fails. Click it for these options.
 
+- **Fix Typos** runs the fix on the app in front, the same as the shortcut.
 - **Enabled** turns the shortcut on and off. The icon is dimmed while TypoFix is off.
 - **Change Shortcut…** opens a window that records the next key combination you press and uses it as the trigger. The combination must include ⌘, ⌃ or ⌥. Esc cancels.
 - **Undo Last Fix** puts the original text back. Use it in the app where the fix was made, before you edit the text further.
@@ -74,7 +77,7 @@ On the other Mac:
 
 1. Open `TypoFix.dmg` and drag TypoFix to Applications.
 2. Open TypoFix from Applications. macOS blocks it because the app is not notarized by Apple. Go to **System Settings → Privacy & Security**, find the message about TypoFix, and click **Open Anyway**.
-3. Press **⌘⇧Space**. Grant Accessibility permission when macOS asks, then press the shortcut again.
+3. Pick a shortcut in the window that opens, or press Esc to keep **⌘⇧Space**. Grant Accessibility permission when macOS asks.
 4. To start TypoFix at login, click its menu bar icon and choose **Start at Login**.
 
 TypoFix has no Dock icon. To quit it, click its menu bar icon and choose **Quit TypoFix**.
