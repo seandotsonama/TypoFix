@@ -14,23 +14,5 @@
 	<string>1.0</string>
 	<key>LSUIElement</key>
 	<true/>
-	<key>NSServices</key>
-	<array>
-		<dict>
-			<key>NSMenuItem</key>
-			<dict>
-				<key>default</key>
-				<string>Fix Typos</string>
-			</dict>
-			<key>NSMessage</key>
-			<string>fixTypos</string>
-			<key>NSPortName</key>
-			<string>TypoFix</string>
-			<key>NSSendTypes</key>
-			<array>
-				<string>NSStringPboardType</string>
-			</array>
-		</dict>
-	</array>
 </dict>
 </plist>

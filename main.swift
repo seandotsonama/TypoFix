@@ -1,4 +1,4 @@
-// Concern: background agent that fixes spelling and grammar in the focused text on a hotkey or Services call | Non-concern: declaring the Services menu entry, which Info.plist owns | IO: (hotkey press or service pasteboard text) -> corrected text written over the original
+// Concern: background agent that fixes spelling and grammar in the focused text on a hotkey | Non-concern: starting the agent at login, which ops/local.typofix.plist owns | IO: (hotkey press) -> corrected text written over the original
 import AppKit
 import Carbon.HIToolbox
 import FoundationModels
@@ -135,15 +135,7 @@ func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
     }
 }
 
-final class ServiceProvider: NSObject {
-    @objc func fixTypos(_ pboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
-        Task { @MainActor in await fixText() }
-    }
-}
-
 let app = NSApplication.shared
-let provider = ServiceProvider()
-app.servicesProvider = provider
 
 InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
     Task { @MainActor in await fixText() }
