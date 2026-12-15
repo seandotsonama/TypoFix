@@ -1,4 +1,4 @@
-// Concern: background agent that fixes spelling and grammar in the focused text on a hotkey or Services call | Non-concern: declaring the Services menu entry, which Info.plist owns | IO: (hotkey press or service pasteboard text) -> corrected text pasted over the original
+// Concern: background agent that fixes spelling and grammar in the focused text on a hotkey or Services call | Non-concern: declaring the Services menu entry, which Info.plist owns | IO: (hotkey press or service pasteboard text) -> corrected text written over the original
 import AppKit
 import Carbon.HIToolbox
 import FoundationModels
@@ -49,11 +49,32 @@ func press(_ key: Int) {
 
 var busy = false
 
-@MainActor func fixText(_ given: String? = nil) async {
-    guard !busy else { return }
-    busy = true
-    defer { busy = false }
+func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+    var value: CFTypeRef?
+    AXUIElementCopyAttributeValue(element, name as CFString, &value)
+    return value
+}
 
+@MainActor func fixInPlace() async throws -> Bool {
+    guard let focused = attribute(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute) else { return false }
+    let element = focused as! AXUIElement
+    var text = attribute(element, kAXSelectedTextAttribute) as? String ?? ""
+    var range = CFRange()
+    if text.isEmpty {
+        guard let value = attribute(element, kAXValueAttribute) as? String, !value.isEmpty else { return false }
+        text = value
+        range = CFRange(location: 0, length: (value as NSString).length)
+    } else {
+        guard let selected = attribute(element, kAXSelectedTextRangeAttribute) else { return false }
+        AXValueGetValue(selected as! AXValue, .cfRange, &range)
+    }
+    let fixed = try await correct(text)
+    guard fixed != text else { return true }
+    return AXUIElementSetAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, AXValueCreate(.cfRange, &range)!) == .success
+        && AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString, fixed as CFString) == .success
+}
+
+@MainActor func fixViaClipboard() async throws {
     let pasteboard = NSPasteboard.general
     let saved = (pasteboard.pasteboardItems ?? []).map { item in
         item.types.map { ($0, item.data(forType: $0)) }
@@ -69,39 +90,49 @@ var busy = false
         })
     }
 
-    var text = given
+    while !CGEventSource.flagsState(.combinedSessionState).isDisjoint(with: [.maskCommand, .maskShift]) {
+        try await Task.sleep(for: .milliseconds(20))
+    }
+    var text = await copySelection()
     if text == nil {
-        while !CGEventSource.flagsState(.combinedSessionState).isDisjoint(with: [.maskCommand, .maskShift]) {
-            try? await Task.sleep(for: .milliseconds(20))
-        }
+        press(kVK_ANSI_A)
         text = await copySelection()
-        if text == nil {
-            press(kVK_ANSI_A)
-            text = await copySelection()
-        }
     }
     guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         NSSound.beep()
         return
     }
 
+    let fixed = try await correct(text)
+    guard fixed != text else { return }
+    pasteboard.clearContents()
+    pasteboard.setString(fixed, forType: .string)
+    press(kVK_ANSI_V)
+    try await Task.sleep(for: .milliseconds(300))
+}
+
+@MainActor func fixText() async {
+    guard !busy else { return }
+    busy = true
+    defer { busy = false }
+
+    let appName = NSWorkspace.shared.frontmostApplication?.localizedName ?? "unknown app"
     do {
-        let fixed = try await correct(text)
-        guard fixed != text else { return }
-        pasteboard.clearContents()
-        pasteboard.setString(fixed, forType: .string)
-        press(kVK_ANSI_V)
-        try await Task.sleep(for: .milliseconds(300))
+        if try await fixInPlace() {
+            NSLog("TypoFix: %@ via accessibility", appName)
+        } else {
+            try await fixViaClipboard()
+            NSLog("TypoFix: %@ via clipboard", appName)
+        }
     } catch {
-        NSLog("TypoFix: %@", String(describing: error))
+        NSLog("TypoFix: %@ failed: %@", appName, String(describing: error))
         NSSound.beep()
     }
 }
 
 final class ServiceProvider: NSObject {
     @objc func fixTypos(_ pboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
-        guard let text = pboard.string(forType: .string) else { return }
-        Task { @MainActor in await fixText(text) }
+        Task { @MainActor in await fixText() }
     }
 }
 
