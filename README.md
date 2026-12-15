@@ -23,6 +23,10 @@ open "$app"
 
 Select the text you want to correct and press **⌘⇧Space**. With no selection, TypoFix tries to correct the entire focused field. The first time you use the shortcut, macOS may prompt you to grant Accessibility permission. Enable it and press the shortcut again.
 
+If **⌘⇧Space** opens the screenshot menu, check **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**. If a screenshot action uses the same keys, double-click its key combination to change it or clear its checkbox to disable it. [Apple’s guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac)
+
+A compiled release of TypoFix is planned with an option to change the shortcut in the app.
+
 TypoFix uses the clipboard in the ChatGPT desktop app and as a fallback in other apps. It restores your clipboard contents when the operation finishes.
 
 To proofread a string in Terminal, run the built executable with the text as an argument. It prints the correction to standard output.
