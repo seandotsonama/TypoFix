@@ -6,6 +6,8 @@ I got tired of making that decision. So I built a button.
 
 **TypoFix is a tiny Mac menu bar app that fixes the spelling, grammar, punctuation and capitalization in whatever you are typing, wherever you are typing it.** Select the text, press a shortcut, keep moving. It runs on Apple Intelligence, on your Mac, so nothing you write goes anywhere.
 
+[![Download TypoFix v1.1](https://img.shields.io/badge/Download-TypoFix%20v1.1-2ea44f?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/seandotsonama/TypoFix/raw/main/TypoFixv1.1.dmg)
+
 ![TypoFix fixing a post, an email and meeting notes](demo.gif)
 
 [▶ Download the 29-second demo video](TypoFix%20demo.mp4)
@@ -22,7 +24,7 @@ No account. No subscription. No API (Application Programming Interface) key. If 
 
 ## Install it (two minutes, one scary dialog)
 
-1. **Download** `TypoFix.dmg` from the [latest release](https://github.com/seandotsonama/TypoFix/releases/latest).
+1. **Download** [`TypoFixv1.1.dmg`](https://github.com/seandotsonama/TypoFix/raw/main/TypoFixv1.1.dmg) (the green button at the top does the same thing).
 2. **Open it** and drag TypoFix onto the Applications folder.
 3. **Open TypoFix** from Applications. macOS will refuse. Go to System Settings → Privacy & Security, find the message about TypoFix, and click **Open Anyway**.
 
