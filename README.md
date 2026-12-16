@@ -6,7 +6,7 @@ I got tired of making that decision. So I built a button.
 
 **TypoFix is a tiny Mac menu bar app that fixes the spelling, grammar, punctuation and capitalization in whatever you are typing, wherever you are typing it.** Select the text, press a shortcut, keep moving. It runs on Apple Intelligence, on your Mac, so nothing you write goes anywhere.
 
-[![Download TypoFix v1.1](https://img.shields.io/badge/Download-TypoFix%20v1.1-2ea44f?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/seandotsonama/TypoFix/raw/main/TypoFixv1.1.dmg)
+[![Download TypoFix](https://img.shields.io/badge/Download-TypoFix-2ea44f?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/seandotsonama/TypoFix/releases/latest/download/TypoFix.dmg)
 
 ![TypoFix fixing a post, an email and meeting notes](demo.gif)
 
@@ -24,7 +24,7 @@ No account. No subscription. No API (Application Programming Interface) key. If 
 
 ## Install it (two minutes, one scary dialog)
 
-1. **Download** [`TypoFixv1.1.dmg`](https://github.com/seandotsonama/TypoFix/raw/main/TypoFixv1.1.dmg) (the green button at the top does the same thing).
+1. **Download** [`TypoFix.dmg`](https://github.com/seandotsonama/TypoFix/releases/latest/download/TypoFix.dmg) (the green button at the top does the same thing).
 2. **Open it** and drag TypoFix onto the Applications folder.
 3. **Open TypoFix** from Applications. macOS will refuse. Go to System Settings → Privacy & Security, find the message about TypoFix, and click **Open Anyway**.
 
@@ -141,6 +141,8 @@ gh release create v1.4 data/TypoFix.dmg --title "TypoFix 1.4" --notes "What chan
 ```
 
 The tag has to be `v` plus the version in `Info.plist`. TypoFix compares the two, and a copy only offers an update when the tag is higher than its own version.
+
+Note: keep the file name `TypoFix.dmg`. The download button at the top of this page points at the latest release's file by that name.
 
 Note: macOS ties the Accessibility permission to the app's signature. Sign every build with the same certificate and the permission survives an update. Sign ad hoc (the `-` above) and every new build has to be granted permission again.
 
