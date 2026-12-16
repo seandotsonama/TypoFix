@@ -64,6 +64,8 @@ Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-
 
 Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and your browser downloads the new DMG (you install it the same way as the first time). Click **Later** and it stays quiet until the next version.
 
+Note: from version 1.4 on, you do not have to quit TypoFix before you drag the new copy into Applications. The running copy notices it was replaced and restarts itself as the new version a few seconds later. Updating from 1.3 or older is the exception (those versions do not know the trick)... choose **Quit TypoFix** first, then drag, then open the new one.
+
 ## How it works (no magic, some plumbing)
 
 1. **It grabs your text.** Through macOS Accessibility when the app allows it. When the app does not (the ChatGPT desktop app, for one), it copies the text and puts your clipboard back the way it found it afterwards.
