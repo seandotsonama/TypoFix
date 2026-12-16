@@ -258,7 +258,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     let shortcutItem = NSMenuItem(title: "", action: #selector(changeShortcut), keyEquivalent: "")
     let undoItem = NSMenuItem(title: "Undo Last Fix", action: #selector(undo), keyEquivalent: "")
     let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleLogin), keyEquivalent: "")
-    let donateItem = NSMenuItem(title: "Donate…", action: #selector(donate), keyEquivalent: "")
+    let donateItem = NSMenuItem(title: "Donate…", action: #selector(showDonate), keyEquivalent: "")
     let quitItem = NSMenuItem(title: "Quit TypoFix", action: #selector(quit), keyEquivalent: "")
     let donatePopover = NSPopover()
     var recorder: NSWindow?
@@ -327,7 +327,6 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     @objc func donate() {
         donatePopover.close()
-        defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
         NSWorkspace.shared.open(donateURL)
     }
 
@@ -341,11 +340,16 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     }
 
     func askToDonateIfDue() {
-        guard let button = statusItem.button,
-              let due = defaults.object(forKey: "donateNextAsk") as? Date, due <= Date() else { return }
-        donatePopover.close()
+        guard let due = defaults.object(forKey: "donateNextAsk") as? Date, due <= Date() else { return }
         defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
-        let text = NSTextField(wrappingLabelWithString: "TypoFix is free. If it saves you time, a donation helps keep it going.")
+        showDonate()
+        NSLog("TypoFix: donation reminder shown")
+    }
+
+    @objc func showDonate() {
+        guard let button = statusItem.button else { return }
+        donatePopover.close()
+        let text = NSTextField(labelWithString: "TypoFix is free. If it saves you time, a donation helps keep it going.")
         let buttons = NSStackView(views: [
             NSButton(title: "Don't Ask Again", target: self, action: #selector(donateNever)),
             NSButton(title: "Not Now", target: self, action: #selector(donateLater)),
@@ -353,15 +357,13 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         ])
         let stack = NSStackView(views: [text, buttons])
         stack.orientation = .vertical
-        stack.alignment = .leading
+        stack.alignment = .trailing
         stack.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
-        text.widthAnchor.constraint(equalTo: buttons.widthAnchor).isActive = true
         let content = NSViewController()
         content.view = stack
         donatePopover.contentViewController = content
         donatePopover.contentSize = stack.fittingSize
         donatePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        NSLog("TypoFix: donation reminder shown")
     }
 
     @objc func changeShortcut() {

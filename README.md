@@ -56,10 +56,10 @@ Click the **T** for the rest:
 - **Change Shortcut…** records a new key combination.
 - **Undo Last Fix** puts your original text back. Use it in the same app, before you type anything else.
 - **Start at Login** opens TypoFix when you log in.
-- **Donate…** opens my GitHub Sponsors page. TypoFix is free either way.
+- **Donate…** opens a small pop-up with a link to my GitHub Sponsors page. TypoFix is free either way.
 - **Quit TypoFix** does what it says.
 
-Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will.
+Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
 
 ## How it works (no magic, some plumbing)
 
