@@ -99,7 +99,7 @@ Click the **T** for the rest:
 >
 > Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and TypoFix downloads the new version, swaps itself out and restarts a few seconds later. No DMG. No dragging. No trip to System Settings. Click **Later** and it stays quiet until the next version.
 >
-> That trick needs version 1.5 or later. Coming from 1.4 or older, it is the old way one last time: download the DMG, drag TypoFix into Applications, click Open Anyway and turn Accessibility back on (on 1.3 or older, choose **Quit TypoFix** first).
+> That trick needs version 1.5 or later. Coming from 1.4 or older, it is the old way one last time: choose **Quit TypoFix**, download the DMG, drag TypoFix into Applications, click Open Anyway and turn Accessibility back on. Do not skip the quitting part (Finder refuses to replace an app that is running).
 >
 > And if TypoFix cannot install an update itself, it says so and offers the browser download instead. It only accepts a copy signed with the same certificate as the one that is running, and it needs permission to write to the folder it lives in.
 
