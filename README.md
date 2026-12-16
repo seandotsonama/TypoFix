@@ -16,6 +16,7 @@
   <a href="#-will-it-run-on-my-mac-read-this-first">Requirements</a> ·
   <a href="#-install-it-two-minutes-one-scary-dialog">Install</a> ·
   <a href="#-using-it">Use</a> ·
+  <a href="#-updating-it-does-that-itself">Update</a> ·
   <a href="#-how-it-works-no-magic-some-plumbing">How it works</a> ·
   <a href="#-uninstall">Uninstall</a> ·
   <a href="#-for-the-tinkerers-build-it-yourself">Build</a>
@@ -60,7 +61,7 @@ No account. No subscription. No API (Application Programming Interface) key. If 
 3. **Open TypoFix** from Applications. macOS will refuse. Go to System Settings → Privacy & Security, find the message about TypoFix, and click **Open Anyway**.
 
 > [!NOTE]
-> Disclosure: macOS refuses because the app is not notarized by Apple. Notarizing costs $99 a year and this is a free tool. You only have to click Open Anyway once.
+> Disclosure: macOS refuses because the app is not notarized by Apple. Notarizing costs $99 a year and this is a free tool. You only have to click Open Anyway once. Updates install themselves after that.
 
 ## 👋 First run: it asks you two things
 
@@ -90,18 +91,28 @@ Click the **T** for the rest:
 - **Change Shortcut…** records a new key combination.
 - **Undo Last Fix** puts your original text back. Use it in the same app, before you type anything else.
 - **Start at Login** opens TypoFix when you log in.
-- **Check for Updates…** asks GitHub whether a newer TypoFix exists and tells you either way.
+- **Check for Updates…** asks GitHub whether a newer TypoFix exists and tells you either way. If there is one, it offers to install it.
 - **Donate…** opens a small pop-up with a link to my GitHub Sponsors page. TypoFix is free either way.
 - **Quit TypoFix** does what it says.
 
 > [!NOTE]
 > Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
 >
-> Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and TypoFix downloads the new version, swaps itself out and restarts a few seconds later. No DMG. No dragging. No trip to System Settings. Click **Later** and it stays quiet until the next version.
->
+> Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that (the next section covers what it does when it finds one).
+
+## 🔄 Updating (it does that itself)
+
+When a newer version exists, a pop-up under the **T** says **Update Available**.
+
+Click **Update**. TypoFix downloads the new version, swaps itself out and restarts a few seconds later. No DMG. No dragging. No trip to System Settings. Your shortcut and your Accessibility permission stay put.
+
+Click **Later** and it stays quiet until the next version. Impatient? **Check for Updates…** in the **T** menu asks right now.
+
+> [!IMPORTANT]
 > That trick needs version 1.5 or later. Coming from 1.4 or older, it is the old way one last time: choose **Quit TypoFix**, download the DMG, drag TypoFix into Applications, click Open Anyway and turn Accessibility back on. Do not skip the quitting part (Finder refuses to replace an app that is running).
->
-> And if TypoFix cannot install an update itself, it says so and offers the browser download instead. It only accepts a copy signed with the same certificate as the one that is running, and it needs permission to write to the folder it lives in.
+
+> [!NOTE]
+> If TypoFix cannot install an update itself, it says so and offers the browser download instead. It only accepts a copy signed with the same certificate as the one that is running, and it needs permission to write to the folder it lives in.
 
 ## 🔧 How it works (no magic, some plumbing)
 
