@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="Source/AppIcon.svg" alt="TypoFix app icon" width="140">
-</p>
+
 
 <p align="center">
   <img src="banner.svg" alt="TypoFix: fix typos anywhere on your Mac with one shortcut" width="100%">
