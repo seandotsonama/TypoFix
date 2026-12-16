@@ -136,12 +136,12 @@ On macOS 27, `hdiutil` prints a deprecation warning and still creates the image.
 
 To publish that DMG as a release (this is what the update check looks for):
 
-1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.3 becomes 1.4).
+1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.4 becomes 1.5).
 2. **Build the DMG** with the steps above.
 3. **Publish it** with the GitHub CLI (command-line interface):
 
 ```sh
-gh release create v1.4 data/TypoFix.dmg --title "TypoFix 1.4" --notes "What changed."
+gh release create v1.5 data/TypoFix.dmg --title "TypoFix 1.5" --notes "What changed."
 ```
 
 The tag has to be `v` plus the version in `Info.plist`. TypoFix compares the two, and a copy only offers an update when the tag is higher than its own version.
