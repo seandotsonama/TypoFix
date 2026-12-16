@@ -56,10 +56,13 @@ Click the **T** for the rest:
 - **Change Shortcut…** records a new key combination.
 - **Undo Last Fix** puts your original text back. Use it in the same app, before you type anything else.
 - **Start at Login** opens TypoFix when you log in.
+- **Check for Updates…** asks GitHub whether a newer TypoFix exists and tells you either way.
 - **Donate…** opens a small pop-up with a link to my GitHub Sponsors page. TypoFix is free either way.
 - **Quit TypoFix** does what it says.
 
 Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
+
+Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and your browser downloads the new DMG (you install it the same way as the first time). Click **Later** and it stays quiet until the next version.
 
 ## How it works (no magic, some plumbing)
 
@@ -68,6 +71,8 @@ Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-
 3. **It puts the corrected text back** where it found it, with your line breaks, blank lines and indentation intact.
 
 All of that happens on your Mac. There is no server. I could not read your text if I wanted to, and I don't want to.
+
+Note: the one thing TypoFix does ask the internet is whether a newer version exists. That request goes to GitHub and carries none of your text.
 
 "But Sean, what if I select a sentence that tells the AI to do something?" Fair question. TypoFix tells the model to proofread and never to answer. Select "write a poem about cats" and you get "Write a poem about cats." back, with a capital letter and a period... not a poem. And if the model ever returns something wildly longer or shorter than what you wrote, TypoFix throws that answer away and keeps your line as it was.
 
@@ -124,6 +129,18 @@ hdiutil create -volname TypoFix -srcfolder data/dmg -ov -format UDZO data/TypoFi
 ```
 
 On macOS 27, `hdiutil` prints a deprecation warning and still creates the image.
+
+To publish that DMG as a release (this is what the update check looks for):
+
+1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.3 becomes 1.4).
+2. **Build the DMG** with the steps above.
+3. **Publish it** with the GitHub CLI (command-line interface):
+
+```sh
+gh release create v1.4 data/TypoFix.dmg --title "TypoFix 1.4" --notes "What changed."
+```
+
+The tag has to be `v` plus the version in `Info.plist`. TypoFix compares the two, and a copy only offers an update when the tag is higher than its own version.
 
 Note: macOS ties the Accessibility permission to the app's signature. Sign every build with the same certificate and the permission survives an update. Sign ad hoc (the `-` above) and every new build has to be granted permission again.
 
