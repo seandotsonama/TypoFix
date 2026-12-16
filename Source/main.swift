@@ -568,7 +568,6 @@ DispatchQueue.main.asyncAfter(deadline: .now() + 2) { controller.askToDonateIfDu
 controller.checkForUpdates(manual: false)
 Timer.scheduledTimer(withTimeInterval: updateInterval, repeats: true) { _ in controller.checkForUpdates(manual: false) }
 
-// An update dragged over the running copy replaces the executable on disk while this process keeps running the old code.
 let executablePath = Bundle.main.executablePath ?? ""
 
 func executableStamp() -> String? {
@@ -585,7 +584,6 @@ if launchStamp != nil {
         seenStamp = stamp
         guard settled, !busy else { return }
         NSLog("TypoFix: the app was replaced on disk, relaunching the new copy")
-        // The helper reopens the app once this process is gone. Under a launchd agent, launchd kills the helper and the non-zero exit makes KeepAlive restart the job instead.
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/sh")
         helper.arguments = ["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; sleep 0.5; exec /usr/bin/open -n \"$1\"", String(getpid()), Bundle.main.bundlePath]
