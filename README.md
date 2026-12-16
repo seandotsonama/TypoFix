@@ -98,14 +98,15 @@ Optional: `defaults delete local.typofix` in Terminal erases the saved shortcut.
 
 ## For the tinkerers: build it yourself
 
-It is one Swift file. You need Apple's Swift toolchain with the macOS 26 SDK (Software Development Kit) or later.
+It is one Swift file (plus an icon, `Source/AppIcon.icns`, drawn in `Source/AppIcon.svg`). You need Apple's Swift toolchain with the macOS 26 SDK (Software Development Kit) or later.
 
 From the repository root, build and open a local copy:
 
 ```sh
 app="$PWD/data/build/TypoFix.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Source/Info.plist "$app/Contents/Info.plist"
+cp Source/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 swiftc -O -swift-version 5 Source/main.swift -o "$app/Contents/MacOS/TypoFix"
 codesign --force --sign - "$app"
 open "$app"
@@ -122,8 +123,9 @@ To package a disk image (DMG) for another Mac, build for macOS 26 and wrap it up
 ```sh
 app="$PWD/data/dmg/TypoFix.app"
 rm -rf data/dmg
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Source/Info.plist "$app/Contents/Info.plist"
+cp Source/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 swiftc -O -swift-version 5 -target arm64-apple-macos26.0 Source/main.swift -o "$app/Contents/MacOS/TypoFix"
 codesign --force --sign - "$app"
 ln -s /Applications data/dmg/Applications
