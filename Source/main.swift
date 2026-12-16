@@ -1,4 +1,4 @@
-// Concern: menu bar agent that fixes spelling and grammar in the focused text on a recordable hotkey | Non-concern: building, signing and restarting the app, which ops/deploy.env owns | IO: (hotkey press, menu choices) -> corrected text written over the original
+// Concern: menu bar agent that fixes spelling and grammar in the focused text on a recordable hotkey | Non-concern: building and signing the app, which ops/deploy.env owns | IO: (hotkey press, menu choices) -> corrected text written over the original
 import AppKit
 import Carbon.HIToolbox
 import FoundationModels
@@ -567,5 +567,29 @@ if firstRun {
 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { controller.askToDonateIfDue() }
 controller.checkForUpdates(manual: false)
 Timer.scheduledTimer(withTimeInterval: updateInterval, repeats: true) { _ in controller.checkForUpdates(manual: false) }
+
+let executablePath = Bundle.main.executablePath ?? ""
+
+func executableStamp() -> String? {
+    guard let attributes = try? FileManager.default.attributesOfItem(atPath: executablePath) else { return nil }
+    return "\(attributes[.systemFileNumber] ?? 0) \(attributes[.modificationDate] ?? 0) \(attributes[.size] ?? 0)"
+}
+
+let launchStamp = executableStamp()
+var seenStamp = launchStamp
+if launchStamp != nil {
+    Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+        let stamp = executableStamp()
+        let settled = stamp != nil && stamp != launchStamp && stamp == seenStamp
+        seenStamp = stamp
+        guard settled, !busy else { return }
+        NSLog("TypoFix: the app was replaced on disk, relaunching the new copy")
+        let helper = Process()
+        helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+        helper.arguments = ["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; sleep 0.5; exec /usr/bin/open -n \"$1\"", String(getpid()), Bundle.main.bundlePath]
+        try? helper.run()
+        exit(1)
+    }
+}
 
 app.run()

@@ -100,6 +100,8 @@ Click the **T** for the rest:
 > Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
 >
 > Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and your browser downloads the new DMG (you install it the same way as the first time). Click **Later** and it stays quiet until the next version.
+>
+> From version 1.4 on, you do not have to quit TypoFix before you drag the new copy into Applications. The running copy notices it was replaced and restarts itself as the new version a few seconds later. Updating from 1.3 or older is the exception (those versions do not know the trick)... choose **Quit TypoFix** first, then drag, then open the new one.
 
 ## 🔧 How it works (no magic, some plumbing)
 
@@ -134,14 +136,15 @@ Optional: `defaults delete local.typofix` in Terminal erases the saved shortcut.
 
 ## 🔨 For the tinkerers: build it yourself
 
-It is one Swift file. You need Apple's Swift toolchain with the macOS 26 SDK (Software Development Kit) or later.
+It is one Swift file (plus an icon, `Source/AppIcon.icns`, drawn in `Source/AppIcon.svg`). You need Apple's Swift toolchain with the macOS 26 SDK (Software Development Kit) or later.
 
 From the repository root, build and open a local copy:
 
 ```sh
 app="$PWD/data/build/TypoFix.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Source/Info.plist "$app/Contents/Info.plist"
+cp Source/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 swiftc -O -swift-version 5 Source/main.swift -o "$app/Contents/MacOS/TypoFix"
 codesign --force --sign - "$app"
 open "$app"
@@ -158,8 +161,9 @@ To package a disk image (DMG) for another Mac, build for macOS 26 and wrap it up
 ```sh
 app="$PWD/data/dmg/TypoFix.app"
 rm -rf data/dmg
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Source/Info.plist "$app/Contents/Info.plist"
+cp Source/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 swiftc -O -swift-version 5 -target arm64-apple-macos26.0 Source/main.swift -o "$app/Contents/MacOS/TypoFix"
 codesign --force --sign - "$app"
 ln -s /Applications data/dmg/Applications
@@ -170,12 +174,12 @@ On macOS 27, `hdiutil` prints a deprecation warning and still creates the image.
 
 To publish that DMG as a release (this is what the update check looks for):
 
-1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.3 becomes 1.4).
+1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.4 becomes 1.5).
 2. **Build the DMG** with the steps above.
 3. **Publish it** with the GitHub CLI (command-line interface):
 
 ```sh
-gh release create v1.4 data/TypoFix.dmg --title "TypoFix 1.4" --notes "What changed."
+gh release create v1.5 data/TypoFix.dmg --title "TypoFix 1.5" --notes "What changed."
 ```
 
 The tag has to be `v` plus the version in `Info.plist`. TypoFix compares the two, and a copy only offers an update when the tag is higher than its own version.

@@ -1,0 +1,43 @@
+# Concern: compile TypoFix on macOS for every pull request and keep the disk image as a download | Non-concern: publishing a release, which the README covers | IO: none
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # main.swift needs the macOS 27 SDK: the macos-26 image stops at Xcode 26.6, which rejects GenerationOptions(samplingMode:).
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show the toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+      - name: Check the property list and the icon
+        run: |
+          plutil -lint Source/Info.plist
+          iconutil -c iconset Source/AppIcon.icns -o "$RUNNER_TEMP/AppIcon.iconset"
+          ls -l "$RUNNER_TEMP/AppIcon.iconset"
+      - name: Build the app and the disk image
+        run: |
+          app="$PWD/data/dmg/TypoFix.app"
+          rm -rf data/dmg
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp Source/Info.plist "$app/Contents/Info.plist"
+          cp Source/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+          swiftc -O -swift-version 5 -target arm64-apple-macos26.0 Source/main.swift -o "$app/Contents/MacOS/TypoFix"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          ln -s /Applications data/dmg/Applications
+          hdiutil create -volname TypoFix -srcfolder data/dmg -ov -format UDZO data/TypoFix.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TypoFix-dmg
+          path: data/TypoFix.dmg
