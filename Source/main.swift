@@ -62,6 +62,12 @@ let defaults = UserDefaults.standard
 let firstRun = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["keyCode"] == nil
 defaults.register(defaults: ["enabled": true, "keyCode": kVK_Space, "modifiers": cmdKey | shiftKey, "shortcutLabel": "⇧⌘Space"])
 
+let donateURL = URL(string: "https://github.com/sponsors/seandotsonama")!
+let donateInterval: TimeInterval = 15 * 24 * 60 * 60
+if defaults.object(forKey: "donateNextAsk") == nil {
+    defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
+}
+
 struct LastFix {
     let pid: pid_t
     let element: AXUIElement?
@@ -207,6 +213,7 @@ func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
             NSLog("TypoFix: %@ via clipboard", appName)
         }
         controller.show(icon("T", .white, .black))
+        controller.askToDonateIfDue()
     } catch {
         NSLog("TypoFix: %@ failed: %@", appName, String(describing: error))
         NSSound.beep()
@@ -251,7 +258,9 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     let shortcutItem = NSMenuItem(title: "", action: #selector(changeShortcut), keyEquivalent: "")
     let undoItem = NSMenuItem(title: "Undo Last Fix", action: #selector(undo), keyEquivalent: "")
     let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleLogin), keyEquivalent: "")
+    let donateItem = NSMenuItem(title: "Donate…", action: #selector(donate), keyEquivalent: "")
     let quitItem = NSMenuItem(title: "Quit TypoFix", action: #selector(quit), keyEquivalent: "")
+    let donatePopover = NSPopover()
     var recorder: NSWindow?
     var recorderField: NSTextField?
     var recorderHint: NSTextField?
@@ -262,7 +271,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
-        for item in [fixItem, .separator(), enabledItem, shortcutItem, undoItem, loginItem, .separator(), quitItem] {
+        for item in [fixItem, .separator(), enabledItem, shortcutItem, undoItem, loginItem, .separator(), donateItem, .separator(), quitItem] {
             item.target = self
             menu.addItem(item)
         }
@@ -314,6 +323,44 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     @objc func quit() {
         NSApp.terminate(nil)
+    }
+
+    @objc func donate() {
+        donatePopover.close()
+        defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
+        NSWorkspace.shared.open(donateURL)
+    }
+
+    @objc func donateLater() {
+        donatePopover.close()
+    }
+
+    @objc func donateNever() {
+        donatePopover.close()
+        defaults.set(Date.distantFuture, forKey: "donateNextAsk")
+    }
+
+    func askToDonateIfDue() {
+        guard let button = statusItem.button, !donatePopover.isShown,
+              let due = defaults.object(forKey: "donateNextAsk") as? Date, due <= Date() else { return }
+        defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
+        let text = NSTextField(wrappingLabelWithString: "TypoFix is free. If it saves you time, a donation helps keep it going.")
+        let buttons = NSStackView(views: [
+            NSButton(title: "Don't Ask Again", target: self, action: #selector(donateNever)),
+            NSButton(title: "Not Now", target: self, action: #selector(donateLater)),
+            NSButton(title: "Donate", target: self, action: #selector(donate)),
+        ])
+        let stack = NSStackView(views: [text, buttons])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+        text.widthAnchor.constraint(equalTo: buttons.widthAnchor).isActive = true
+        let content = NSViewController()
+        content.view = stack
+        donatePopover.contentViewController = content
+        donatePopover.contentSize = stack.fittingSize
+        donatePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        NSLog("TypoFix: donation reminder shown")
     }
 
     @objc func changeShortcut() {
@@ -417,5 +464,6 @@ NSLog("TypoFix: shortcut %@ registered %d, enabled %d, accessibility trusted %d"
 if firstRun {
     DispatchQueue.main.async { controller.changeShortcut() }
 }
+DispatchQueue.main.asyncAfter(deadline: .now() + 2) { controller.askToDonateIfDue() }
 
 app.run()
