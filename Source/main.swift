@@ -427,14 +427,29 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         updatePopover.close()
         let heading = NSTextField(labelWithString: title)
         heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        let stack = NSStackView(views: [heading, NSTextField(labelWithString: text), NSStackView(views: buttons)])
-        stack.orientation = .vertical
-        stack.spacing = 10
-        stack.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
+        let body = NSTextField(labelWithString: text)
+        let row = NSStackView(views: buttons)
+        let view = NSView()
+        for subview in [heading, body, row] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(subview)
+        }
+        for label in [heading, body] {
+            label.alignment = .center
+            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24).isActive = true
+            label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            heading.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
+            body.topAnchor.constraint(equalTo: heading.bottomAnchor, constant: 6),
+            row.topAnchor.constraint(equalTo: body.bottomAnchor, constant: 14),
+            row.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            row.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -18),
+        ])
         let content = NSViewController()
-        content.view = stack
+        content.view = view
         updatePopover.contentViewController = content
-        updatePopover.contentSize = stack.fittingSize
+        updatePopover.contentSize = view.fittingSize
         updatePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         NSLog("TypoFix: update pop-up shown: %@", title)
     }
