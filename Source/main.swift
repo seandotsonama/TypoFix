@@ -341,8 +341,9 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     }
 
     func askToDonateIfDue() {
-        guard let button = statusItem.button, !donatePopover.isShown,
+        guard let button = statusItem.button,
               let due = defaults.object(forKey: "donateNextAsk") as? Date, due <= Date() else { return }
+        donatePopover.close()
         defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
         let text = NSTextField(wrappingLabelWithString: "TypoFix is free. If it saves you time, a donation helps keep it going.")
         let buttons = NSStackView(views: [
