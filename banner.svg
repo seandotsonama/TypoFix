@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="TypoFix: fix typos anywhere on your Mac with one shortcut">
   <rect width="1280" height="320" rx="28" fill="#111418"/>
-  <circle cx="170" cy="160" r="78" fill="#ffffff"/>
-  <text x="170" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="104" font-weight="700" text-anchor="middle" fill="#111418">T</text>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e7ec"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(64.4 54.4) scale(0.2063)">
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+    <rect x="302" y="236" width="420" height="104" rx="8" fill="#111113"/>
+    <rect x="456" y="236" width="112" height="410" rx="8" fill="#111113"/>
+    <path d="M 262 768 q 41.67 -78 83.33 0 t 83.33 0 t 83.33 0 t 83.33 0 t 83.33 0 t 83.33 0" fill="none" stroke="#ff3b30" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
   <text x="300" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#ffffff">TypoFix</text>
   <text x="303" y="190" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" fill="#9aa4af">Fix typos anywhere on your Mac. One shortcut.</text>
   <text x="303" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#ff7b72" text-decoration="line-through">teh parts shiped yesterday</text>
