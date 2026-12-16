@@ -355,14 +355,23 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
             NSButton(title: "Not Now", target: self, action: #selector(donateLater)),
             NSButton(title: "Donate", target: self, action: #selector(donate)),
         ])
-        let stack = NSStackView(views: [text, buttons])
-        stack.orientation = .vertical
-        stack.alignment = .trailing
-        stack.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+        let view = NSView()
+        for subview in [text, buttons] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(subview)
+        }
+        NSLayoutConstraint.activate([
+            text.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
+            text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            buttons.topAnchor.constraint(equalTo: text.bottomAnchor, constant: 14),
+            buttons.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            buttons.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -18),
+        ])
         let content = NSViewController()
-        content.view = stack
+        content.view = view
         donatePopover.contentViewController = content
-        donatePopover.contentSize = stack.fittingSize
+        donatePopover.contentSize = view.fittingSize
         donatePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
 
