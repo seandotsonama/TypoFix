@@ -81,6 +81,46 @@ struct Release: Decodable {
     let assets: [Asset]
 }
 
+struct UpdateError: Error {
+    let reason: String
+}
+
+@MainActor func installUpdate(from url: URL, version: String) async throws {
+    let files = FileManager.default
+    let installed = Bundle.main.bundleURL
+    let work = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: installed, create: true)
+    defer { try? files.removeItem(at: work) }
+    let image = work.appendingPathComponent("TypoFix.dmg")
+    let mount = work.appendingPathComponent("mount")
+    let staged = work.appendingPathComponent("TypoFix.app")
+    try files.moveItem(at: try await URLSession.shared.download(from: url).0, to: image)
+    try files.createDirectory(at: mount, withIntermediateDirectories: false)
+    guard run("/usr/bin/hdiutil", ["attach", image.path, "-quiet", "-nobrowse", "-readonly", "-mountpoint", mount.path]) == 0 else {
+        throw UpdateError(reason: "the disk image did not open")
+    }
+    do {
+        defer { _ = run("/usr/bin/hdiutil", ["detach", mount.path, "-quiet", "-force"]) }
+        try files.copyItem(at: mount.appendingPathComponent("TypoFix.app"), to: staged)
+    }
+    let bundle = Bundle(url: staged)
+    guard bundle?.bundleIdentifier == Bundle.main.bundleIdentifier,
+          bundle?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == version else {
+        throw UpdateError(reason: "the download is not TypoFix \(version)")
+    }
+    var running: SecCode?
+    var runningOnDisk: SecStaticCode?
+    var requirement: SecRequirement?
+    var download: SecStaticCode?
+    guard SecCodeCopySelf([], &running) == errSecSuccess, let running,
+          SecCodeCopyStaticCode(running, [], &runningOnDisk) == errSecSuccess, let runningOnDisk,
+          SecCodeCopyDesignatedRequirement(runningOnDisk, [], &requirement) == errSecSuccess, let requirement,
+          SecStaticCodeCreateWithPath(staged as CFURL, [], &download) == errSecSuccess, let download,
+          SecStaticCodeCheckValidity(download, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures), requirement) == errSecSuccess else {
+        throw UpdateError(reason: "the download is not signed with the certificate of this copy")
+    }
+    _ = try files.replaceItemAt(installed, withItemAt: staged, options: .usingNewMetadataOnly)
+}
+
 struct LastFix {
     let pid: pid_t
     let element: AXUIElement?
@@ -279,6 +319,8 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     let donatePopover = NSPopover()
     let updatePopover = NSPopover()
     var updateDownload: URL?
+    var updateVersion = ""
+    var installing = false
     var recorder: NSWindow?
     var recorderField: NSTextField?
     var recorderHint: NSTextField?
@@ -412,6 +454,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
                 guard manual || defaults.string(forKey: "updateSeen") != latest else { return }
                 defaults.set(latest, forKey: "updateSeen")
                 updateDownload = release.assets.first?.browser_download_url ?? release.html_url
+                updateVersion = latest
                 showUpdate("Update Available", "TypoFix \(latest) is available. You have \(installedVersion).", [
                     NSButton(title: "Later", target: self, action: #selector(closeUpdate)),
                     NSButton(title: "Update", target: self, action: #selector(openUpdate)),
@@ -461,6 +504,25 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     }
 
     @objc func openUpdate() {
+        guard let updateDownload, !installing else { return }
+        installing = true
+        showUpdate("Updating TypoFix", "Installing version \(updateVersion). TypoFix restarts when it is done.", [])
+        Task { @MainActor in
+            do {
+                try await installUpdate(from: updateDownload, version: updateVersion)
+                NSLog("TypoFix: update %@ installed, restart pending", updateVersion)
+            } catch {
+                installing = false
+                NSLog("TypoFix: update %@ not installed: %@", updateVersion, String(describing: error))
+                showUpdate("Could Not Install the Update", "Download TypoFix \(updateVersion) in your browser instead.", [
+                    NSButton(title: "Later", target: self, action: #selector(closeUpdate)),
+                    NSButton(title: "Download", target: self, action: #selector(downloadUpdate)),
+                ])
+            }
+        }
+    }
+
+    @objc func downloadUpdate() {
         updatePopover.close()
         if let updateDownload { NSWorkspace.shared.open(updateDownload) }
     }

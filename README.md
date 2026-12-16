@@ -97,9 +97,11 @@ Click the **T** for the rest:
 > [!NOTE]
 > Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
 >
-> Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and your browser downloads the new DMG (you install it the same way as the first time). Click **Later** and it stays quiet until the next version.
+> Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and TypoFix downloads the new version, swaps itself out and restarts a few seconds later. No DMG. No dragging. No trip to System Settings. Click **Later** and it stays quiet until the next version.
 >
-> From version 1.4 on, you do not have to quit TypoFix before you drag the new copy into Applications. The running copy notices it was replaced and restarts itself as the new version a few seconds later. Updating from 1.3 or older is the exception (those versions do not know the trick)... choose **Quit TypoFix** first, then drag, then open the new one.
+> That trick needs version 1.5 or later. Coming from 1.4 or older, it is the old way one last time: download the DMG, drag TypoFix into Applications, click Open Anyway and turn Accessibility back on (on 1.3 or older, choose **Quit TypoFix** first).
+>
+> And if TypoFix cannot install an update itself, it says so and offers the browser download instead. It only accepts a copy signed with the same certificate as the one that is running, and it needs permission to write to the folder it lives in.
 
 ## 🔧 How it works (no magic, some plumbing)
 
@@ -110,7 +112,7 @@ Click the **T** for the rest:
 All of that happens on your Mac. There is no server. I could not read your text if I wanted to, and I don't want to.
 
 > [!NOTE]
-> The one thing TypoFix does ask the internet is whether a newer version exists. That request goes to GitHub and carries none of your text.
+> The one thing TypoFix does ask the internet is whether a newer version exists. That request goes to GitHub and carries none of your text. Click **Update** and it downloads the new version from GitHub too.
 
 "But Sean, what if I select a sentence that tells the AI to do something?" Fair question. TypoFix tells the model to proofread and never to answer. Select "write a poem about cats" and you get "Write a poem about cats." back, with a capital letter and a period... not a poem. And if the model ever returns something wildly longer or shorter than what you wrote, TypoFix throws that answer away and keeps your line as it was.
 
@@ -172,15 +174,23 @@ On macOS 27, `hdiutil` prints a deprecation warning and still creates the image.
 
 To publish that DMG as a release (this is what the update check looks for):
 
-1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.4 becomes 1.5).
-2. **Build the DMG** with the steps above.
+1. **Raise the version.** Change `CFBundleShortVersionString` in `Source/Info.plist` (1.5 becomes 1.6).
+2. **Build the DMG** with the steps above, with one change. Sign it with the release certificate, not ad hoc:
+
+```sh
+codesign --force --sign "TypoFix Local Signing" "$app"
+```
+
 3. **Publish it** with the GitHub CLI (command-line interface):
 
 ```sh
-gh release create v1.5 data/TypoFix.dmg --title "TypoFix 1.5" --notes "What changed."
+gh release create v1.6 data/TypoFix.dmg --title "TypoFix 1.6" --notes "What changed."
 ```
 
 The tag has to be `v` plus the version in `Info.plist`. TypoFix compares the two, and a copy only offers an update when the tag is higher than its own version.
+
+> [!IMPORTANT]
+> Every release has to be signed with the same certificate. A running copy only installs an update that is signed with its own certificate (anything else gets sent to the browser download). That certificate lives in my keychain, not in this repository. Build your own copy with the ad hoc steps above and **Update** will do the same to you.
 
 > [!IMPORTANT]
 > Keep the file name `TypoFix.dmg`. The download button at the top of this page points at the latest release's file by that name.
