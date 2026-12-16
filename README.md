@@ -10,7 +10,7 @@ I got tired of making that decision. So I built a button.
 
 ![TypoFix fixing a post, an email and meeting notes](demo.gif)
 
-[▶ Download the 29-second demo video](TypoFix%20demo.mp4)
+[▶ Download the 27-second demo video](TypoFix%20demo.mp4)
 
 ## Will it run on my Mac? (Read this first)
 
