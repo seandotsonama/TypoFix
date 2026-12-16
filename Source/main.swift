@@ -122,6 +122,8 @@ func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
 @MainActor func fixInPlace(pid: pid_t) async throws -> Bool {
     guard let focused = attribute(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute) else { return false }
     let element = focused as! AXUIElement
+    var settable: DarwinBoolean = false
+    guard AXUIElementIsAttributeSettable(element, kAXSelectedTextAttribute as CFString, &settable) == .success, settable.boolValue else { return false }
     var text = attribute(element, kAXSelectedTextAttribute) as? String ?? ""
     var range = CFRange()
     if text.isEmpty {
