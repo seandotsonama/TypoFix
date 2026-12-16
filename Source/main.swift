@@ -68,6 +68,19 @@ if defaults.object(forKey: "donateNextAsk") == nil {
     defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
 }
 
+let releaseURL = URL(string: "https://api.github.com/repos/seandotsonama/TypoFix/releases/latest")!
+let updateInterval: TimeInterval = 6 * 60 * 60
+let installedVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+
+struct Release: Decodable {
+    struct Asset: Decodable {
+        let browser_download_url: URL
+    }
+    let tag_name: String
+    let html_url: URL
+    let assets: [Asset]
+}
+
 struct LastFix {
     let pid: pid_t
     let element: AXUIElement?
@@ -259,8 +272,11 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     let undoItem = NSMenuItem(title: "Undo Last Fix", action: #selector(undo), keyEquivalent: "")
     let loginItem = NSMenuItem(title: "Start at Login", action: #selector(toggleLogin), keyEquivalent: "")
     let donateItem = NSMenuItem(title: "Donate…", action: #selector(showDonate), keyEquivalent: "")
+    let updateItem = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdatesNow), keyEquivalent: "")
     let quitItem = NSMenuItem(title: "Quit TypoFix", action: #selector(quit), keyEquivalent: "")
     let donatePopover = NSPopover()
+    let updatePopover = NSPopover()
+    var updateDownload: URL?
     var recorder: NSWindow?
     var recorderField: NSTextField?
     var recorderHint: NSTextField?
@@ -271,7 +287,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
-        for item in [fixItem, .separator(), enabledItem, shortcutItem, undoItem, loginItem, .separator(), donateItem, .separator(), quitItem] {
+        for item in [fixItem, .separator(), enabledItem, shortcutItem, undoItem, loginItem, .separator(), updateItem, donateItem, .separator(), quitItem] {
             item.target = self
             menu.addItem(item)
         }
@@ -340,7 +356,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     }
 
     func askToDonateIfDue() {
-        guard let due = defaults.object(forKey: "donateNextAsk") as? Date, due <= Date() else { return }
+        guard let due = defaults.object(forKey: "donateNextAsk") as? Date, due <= Date(), !updatePopover.isShown else { return }
         defaults.set(Date().addingTimeInterval(donateInterval), forKey: "donateNextAsk")
         showDonate()
         NSLog("TypoFix: donation reminder shown")
@@ -349,6 +365,7 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
     @objc func showDonate() {
         guard let button = statusItem.button else { return }
         donatePopover.close()
+        updatePopover.close()
         let text = NSTextField(labelWithString: "TypoFix is free. If it saves you time, a donation helps keep it going.")
         let buttons = NSStackView(views: [
             NSButton(title: "Don't Ask Again", target: self, action: #selector(donateNever)),
@@ -373,6 +390,62 @@ final class Controller: NSObject, NSMenuDelegate, NSWindowDelegate {
         donatePopover.contentViewController = content
         donatePopover.contentSize = view.fittingSize
         donatePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    }
+
+    @objc func checkForUpdatesNow() {
+        checkForUpdates(manual: true)
+    }
+
+    func checkForUpdates(manual: Bool) {
+        Task { @MainActor in
+            let dismiss = NSButton(title: "OK", target: self, action: #selector(closeUpdate))
+            do {
+                let release = try JSONDecoder().decode(Release.self, from: try await URLSession.shared.data(from: releaseURL).0)
+                let latest = String(release.tag_name.trimmingPrefix("v"))
+                NSLog("TypoFix: update check, latest %@, installed %@", latest, installedVersion)
+                guard installedVersion.compare(latest, options: .numeric) == .orderedAscending else {
+                    if manual { showUpdate("TypoFix Is Up to Date", "You have version \(installedVersion).", [dismiss]) }
+                    return
+                }
+                guard manual || defaults.string(forKey: "updateSeen") != latest else { return }
+                defaults.set(latest, forKey: "updateSeen")
+                updateDownload = release.assets.first?.browser_download_url ?? release.html_url
+                showUpdate("Update Available", "TypoFix \(latest) is available. You have \(installedVersion).", [
+                    NSButton(title: "Later", target: self, action: #selector(closeUpdate)),
+                    NSButton(title: "Update", target: self, action: #selector(openUpdate)),
+                ])
+            } catch {
+                NSLog("TypoFix: update check failed: %@", String(describing: error))
+                if manual { showUpdate("Could Not Check for Updates", "TypoFix could not reach GitHub. Try again later.", [dismiss]) }
+            }
+        }
+    }
+
+    func showUpdate(_ title: String, _ text: String, _ buttons: [NSButton]) {
+        guard let button = statusItem.button else { return }
+        donatePopover.close()
+        updatePopover.close()
+        let heading = NSTextField(labelWithString: title)
+        heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+        let stack = NSStackView(views: [heading, NSTextField(labelWithString: text), NSStackView(views: buttons)])
+        stack.orientation = .vertical
+        stack.spacing = 10
+        stack.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
+        let content = NSViewController()
+        content.view = stack
+        updatePopover.contentViewController = content
+        updatePopover.contentSize = stack.fittingSize
+        updatePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        NSLog("TypoFix: update pop-up shown: %@", title)
+    }
+
+    @objc func closeUpdate() {
+        updatePopover.close()
+    }
+
+    @objc func openUpdate() {
+        updatePopover.close()
+        if let updateDownload { NSWorkspace.shared.open(updateDownload) }
     }
 
     @objc func changeShortcut() {
@@ -477,5 +550,7 @@ if firstRun {
     DispatchQueue.main.async { controller.changeShortcut() }
 }
 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { controller.askToDonateIfDue() }
+controller.checkForUpdates(manual: false)
+Timer.scheduledTimer(withTimeInterval: updateInterval, repeats: true) { _ in controller.checkForUpdates(manual: false) }
 
 app.run()
