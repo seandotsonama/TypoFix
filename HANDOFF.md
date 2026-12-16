@@ -13,15 +13,16 @@ Both are in one open pull request: [seandotsonama/TypoFix#11](https://github.com
 
 ## Current Progress
 
-- Branch head is `d359f7d` (pushed, working tree clean apart from this file, which is untracked and not committed).
+- Everything is pushed and the working tree is clean. The branch head is the commit that last touched this file; the last code change is the merge `d359f7d`.
 - Commits on the branch, oldest first:
   - `d7c7490` Relaunch watcher in `Source/main.swift` (bottom of the file, after the update-check timer) and a README note.
   - `9b623e0` Icon: `Source/AppIcon.icns`, `Source/AppIcon.svg`, `CFBundleIconFile` in `Source/Info.plist`, icon copy step in both README build blocks and in `ops/deploy.env`.
   - `68bfde3` Version 1.3 to 1.4 in `Source/Info.plist`; README release example moved to 1.5.
   - `19ce968` `.github/workflows/build.yml`: builds on `macos-26` for pull requests and pushes to `main`, lints `Info.plist`, runs `iconutil` on the icon, builds and ad hoc signs the app, uploads `TypoFix.dmg` as artifact `TypoFix-dmg`.
   - `d359f7d` Merge of `origin/main` (main's README restyle, commit `669b216`) with the README conflict resolved.
+  - `9f57e73` and after: this `HANDOFF.md` only. A session hook required committing it, so it is part of pull request #11.
 - Pull request #11 is open and mergeable. Its body has the test checklist; only the first item (the `.icns` parses back correctly) is ticked.
-- Build job status at the time of writing: `in_progress`, run https://github.com/seandotsonama/TypoFix/actions/runs/49725712137. Result not yet known.
+- Build job status at the time of writing: `in_progress` on `d359f7d`, run https://github.com/seandotsonama/TypoFix/actions/runs/49725712137. Result not yet known. Each later push starts a new run on the new head.
 - This session is subscribed to pull request activity on #11, and a one-shot check-in is scheduled for 05:28 UTC on 2026-12-16 to read the build result. A new session does not inherit either.
 - The owner picked icon option B ("Squiggle": black T over a red spell-check underline, light tile) from four concepts.
 - The owner approved the relaunch approach (the running copy watches itself) over an in-app updater.
@@ -58,7 +59,7 @@ How the relaunch watcher works:
 5. Drag test: with a copy running from Applications, drag a newer build over it and confirm it restarts as the new version within a few seconds, with one process. The DMG from the workflow artifact (or the README steps) is ad hoc signed, so Accessibility permission has to be granted again.
 6. Tick the checklist items in the pull request body as they are confirmed, with a note on how each was checked.
 7. Merging needs the owner's explicit ask. After merge, publish the release per the README: tag `v1.4`, file name `TypoFix.dmg`.
-8. Open decisions for the owner: keep or drop the build workflow commit (`19ce968`, added without being asked), and whether to commit this `HANDOFF.md` (currently untracked).
+8. Open decisions for the owner: keep or drop the build workflow commit (`19ce968`, added without being asked), and whether `HANDOFF.md` should be removed from the branch before merge so it does not land on `main`.
 
 ## Key Files and References
 
