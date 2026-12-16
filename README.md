@@ -1,4 +1,23 @@
-# TypoFix
+<p align="center">
+  <img src="banner.svg" alt="TypoFix: fix typos anywhere on your Mac with one shortcut" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/seandotsonama/TypoFix/releases/latest"><img src="https://img.shields.io/github/v/release/seandotsonama/TypoFix?label=version&color=2ea44f" alt="Latest version"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white" alt="macOS 26 or later">
+  <img src="https://img.shields.io/badge/Apple%20silicon-required-555555" alt="Apple silicon required">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/seandotsonama/TypoFix?color=blue" alt="MIT license"></a>
+  <a href="https://github.com/sponsors/seandotsonama"><img src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
+</p>
+
+<p align="center">
+  <a href="#-will-it-run-on-my-mac-read-this-first">Requirements</a> ·
+  <a href="#-install-it-two-minutes-one-scary-dialog">Install</a> ·
+  <a href="#-using-it">Use</a> ·
+  <a href="#-how-it-works-no-magic-some-plumbing">How it works</a> ·
+  <a href="#-uninstall">Uninstall</a> ·
+  <a href="#-for-the-tinkerers-build-it-yourself">Build</a>
+</p>
 
 You type the message. You hit send. Then you see "teh" sitting there in front of forty coworkers, and now you get to decide whether editing it makes you look careful or just draws a circle around it.
 
@@ -6,13 +25,23 @@ I got tired of making that decision. So I built a button.
 
 **TypoFix is a tiny Mac menu bar app that fixes the spelling, grammar, punctuation and capitalization in whatever you are typing, wherever you are typing it.** Select the text, press a shortcut, keep moving. It runs on Apple Intelligence, on your Mac, so nothing you write goes anywhere.
 
-[![Download TypoFix](https://img.shields.io/badge/Download-TypoFix-2ea44f?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/seandotsonama/TypoFix/releases/latest/download/TypoFix.dmg)
+<p align="center">
+  <a href="https://github.com/seandotsonama/TypoFix/releases/latest/download/TypoFix.dmg"><img src="https://img.shields.io/badge/Download-TypoFix-2ea44f?style=for-the-badge&logo=apple&logoColor=white" alt="Download TypoFix"></a>
+</p>
 
-![TypoFix fixing a post, an email and meeting notes](demo.gif)
+| ⚡ Fast | 🔒 Private | 🆓 Free |
+| :---: | :---: | :---: |
+| A sentence takes about a third of a second. | It runs on your Mac. Nothing you write goes anywhere. | No account. No subscription. No API key. |
 
-[▶ Download the 27-second demo video](TypoFix%20demo.mp4)
+<p align="center">
+  <img src="demo.gif" alt="TypoFix fixing a post, an email and meeting notes">
+</p>
 
-## Will it run on my Mac? (Read this first)
+<p align="center">
+  <a href="TypoFix%20demo.mp4">▶ Download the 27-second demo video</a>
+</p>
+
+## ✅ Will it run on my Mac? (Read this first)
 
 Three things have to be true. All three.
 
@@ -22,26 +51,29 @@ Three things have to be true. All three.
 
 No account. No subscription. No API (Application Programming Interface) key. If those three boxes are checked, you are done shopping.
 
-## Install it (two minutes, one scary dialog)
+## 📦 Install it (two minutes, one scary dialog)
 
 1. **Download** [`TypoFix.dmg`](https://github.com/seandotsonama/TypoFix/releases/latest/download/TypoFix.dmg) (the green button at the top does the same thing).
 2. **Open it** and drag TypoFix onto the Applications folder.
 3. **Open TypoFix** from Applications. macOS will refuse. Go to System Settings → Privacy & Security, find the message about TypoFix, and click **Open Anyway**.
 
-Disclosure: macOS refuses because the app is not notarized by Apple. Notarizing costs $99 a year and this is a free tool. You only have to click Open Anyway once.
+> [!NOTE]
+> Disclosure: macOS refuses because the app is not notarized by Apple. Notarizing costs $99 a year and this is a free tool. You only have to click Open Anyway once.
 
-## First run: it asks you two things
+## 👋 First run: it asks you two things
 
 1. **Pick your shortcut.** A small window opens and waits. Press the key combination you want to trigger a fix (it has to include ⌘, ⌃ or ⌥). Press Esc to keep the default, **⇧⌘Space**.
 2. **Give it permission.** macOS will tell you TypoFix "would like to control this Mac." That sounds worse than it is. TypoFix needs Accessibility permission to read the text you selected and put the corrected version back. Open System Settings → Privacy & Security → Accessibility and turn TypoFix on.
 
 That is the whole setup. A white circle with a **T** is now sitting in your menu bar.
 
-Pro tip: if **⇧⌘Space** opens the screenshot menu, macOS already gave those keys to something else. Either pick a different shortcut for TypoFix, or free them up in System Settings → Keyboard → Keyboard Shortcuts → Screenshots. ([Apple's guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac))
+> [!TIP]
+> If **⇧⌘Space** opens the screenshot menu, macOS already gave those keys to something else. Either pick a different shortcut for TypoFix, or free them up in System Settings → Keyboard → Keyboard Shortcuts → Screenshots. ([Apple's guide to keyboard shortcuts](https://support.apple.com/guide/mac-help/mchlp2262/mac))
 
-Note: if an older copy of TypoFix is still listed under Accessibility, the new one removes that stale entry when it starts without permission. You turn on one switch, not two.
+> [!NOTE]
+> If an older copy of TypoFix is still listed under Accessibility, the new one removes that stale entry when it starts without permission. You turn on one switch, not two.
 
-## Using it
+## 🪄 Using it
 
 Select the text. Press your shortcut. That's it.
 
@@ -60,13 +92,14 @@ Click the **T** for the rest:
 - **Donate…** opens a small pop-up with a link to my GitHub Sponsors page. TypoFix is free either way.
 - **Quit TypoFix** does what it says.
 
-Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
+> [!NOTE]
+> Disclosure: every 15 days TypoFix asks whether you want to chip in (a small pop-up under the **T** that does not interrupt your typing). Click **Don't Ask Again** and it never will (the Donate… menu item still works if you change your mind).
+>
+> Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and your browser downloads the new DMG (you install it the same way as the first time). Click **Later** and it stays quiet until the next version.
+>
+> From version 1.4 on, you do not have to quit TypoFix before you drag the new copy into Applications. The running copy notices it was replaced and restarts itself as the new version a few seconds later. Updating from 1.3 or older is the exception (those versions do not know the trick)... choose **Quit TypoFix** first, then drag, then open the new one.
 
-Disclosure: TypoFix also checks GitHub for a newer version when it starts and every 6 hours after that. If there is one, a pop-up under the **T** says **Update Available**. Click **Update** and your browser downloads the new DMG (you install it the same way as the first time). Click **Later** and it stays quiet until the next version.
-
-Note: from version 1.4 on, you do not have to quit TypoFix before you drag the new copy into Applications. The running copy notices it was replaced and restarts itself as the new version a few seconds later. Updating from 1.3 or older is the exception (those versions do not know the trick)... choose **Quit TypoFix** first, then drag, then open the new one.
-
-## How it works (no magic, some plumbing)
+## 🔧 How it works (no magic, some plumbing)
 
 1. **It grabs your text.** Through macOS Accessibility when the app allows it. When the app does not (the ChatGPT desktop app, for one), it copies the text and puts your clipboard back the way it found it afterwards.
 2. **It hands each line to Apple's on-device language model** with exactly one job: fix the errors, change nothing else. Not your word choice. Not your tone. Not your formatting.
@@ -74,11 +107,12 @@ Note: from version 1.4 on, you do not have to quit TypoFix before you drag the n
 
 All of that happens on your Mac. There is no server. I could not read your text if I wanted to, and I don't want to.
 
-Note: the one thing TypoFix does ask the internet is whether a newer version exists. That request goes to GitHub and carries none of your text.
+> [!NOTE]
+> The one thing TypoFix does ask the internet is whether a newer version exists. That request goes to GitHub and carries none of your text.
 
 "But Sean, what if I select a sentence that tells the AI to do something?" Fair question. TypoFix tells the model to proofread and never to answer. Select "write a poem about cats" and you get "Write a poem about cats." back, with a capital letter and a period... not a poem. And if the model ever returns something wildly longer or shorter than what you wrote, TypoFix throws that answer away and keeps your line as it was.
 
-## What it won't do
+## 🚫 What it won't do
 
 To be fair to every grammar tool that costs money:
 
@@ -87,7 +121,7 @@ To be fair to every grammar tool that costs money:
 - **It is not built for Terminal windows.** Text fields, yes. Command lines, no.
 - **It does not explain itself.** No red squiggles, no lecture about the Oxford comma. It fixes the text and gets out of the way.
 
-## Uninstall
+## 🧹 Uninstall
 
 1. Click the **T** and turn off **Start at Login** (if you turned it on).
 2. Click the **T** and choose **Quit TypoFix**.
@@ -96,7 +130,7 @@ To be fair to every grammar tool that costs money:
 
 Optional: `defaults delete local.typofix` in Terminal erases the saved shortcut. Then it is as if we never met.
 
-## For the tinkerers: build it yourself
+## 🔨 For the tinkerers: build it yourself
 
 It is one Swift file (plus an icon, `Source/AppIcon.icns`, drawn in `Source/AppIcon.svg`). You need Apple's Swift toolchain with the macOS 26 SDK (Software Development Kit) or later.
 
@@ -146,12 +180,14 @@ gh release create v1.5 data/TypoFix.dmg --title "TypoFix 1.5" --notes "What chan
 
 The tag has to be `v` plus the version in `Info.plist`. TypoFix compares the two, and a copy only offers an update when the tag is higher than its own version.
 
-Note: keep the file name `TypoFix.dmg`. The download button at the top of this page points at the latest release's file by that name.
+> [!IMPORTANT]
+> Keep the file name `TypoFix.dmg`. The download button at the top of this page points at the latest release's file by that name.
 
-Note: macOS ties the Accessibility permission to the app's signature. Sign every build with the same certificate and the permission survives an update. Sign ad hoc (the `-` above) and every new build has to be granted permission again.
+> [!NOTE]
+> macOS ties the Accessibility permission to the app's signature. Sign every build with the same certificate and the permission survives an update. Sign ad hoc (the `-` above) and every new build has to be granted permission again.
 
 The files in `ops/` deploy TypoFix on my own Mac with a local signing certificate and a login agent. You don't need them to build or package the app.
 
-## One last thing
+## 📣 One last thing
 
 The message still goes out to forty people. It just doesn't take "teh" with it.

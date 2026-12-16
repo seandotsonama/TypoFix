@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="TypoFix: fix typos anywhere on your Mac with one shortcut">
+  <rect width="1280" height="320" rx="28" fill="#111418"/>
+  <circle cx="170" cy="160" r="78" fill="#ffffff"/>
+  <text x="170" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="104" font-weight="700" text-anchor="middle" fill="#111418">T</text>
+  <text x="300" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#ffffff">TypoFix</text>
+  <text x="303" y="190" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" fill="#9aa4af">Fix typos anywhere on your Mac. One shortcut.</text>
+  <text x="303" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#ff7b72" text-decoration="line-through">teh parts shiped yesterday</text>
+  <text x="712" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#9aa4af">→</text>
+  <text x="760" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#3fb950">The parts shipped yesterday</text>
+</svg>
