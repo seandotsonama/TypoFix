@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # main.swift needs the macOS 27 SDK: the macos-26 image stops at Xcode 26.6, which rejects GenerationOptions(samplingMode:).
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
-      - name: Use the newest Xcode on the runner
+      - name: Show the toolchain
         run: |
-          ls -d /Applications/Xcode*.app
-          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sw_vers
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
       - name: Check the property list and the icon
