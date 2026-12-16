@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e7ec"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)" filter="url(#shadow)"/>
+  <rect x="302" y="236" width="420" height="104" rx="8" fill="#111113"/>
+  <rect x="456" y="236" width="112" height="410" rx="8" fill="#111113"/>
+  <path d="M 262 768 q 41.67 -78 83.33 0 t 83.33 0 t 83.33 0 t 83.33 0 t 83.33 0 t 83.33 0" fill="none" stroke="#ff3b30" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
