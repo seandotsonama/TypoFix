@@ -91,6 +91,8 @@ Click the **T** for the rest:
 - **Change Shortcut…** records a new key combination.
 - **Undo Last Fix** puts your original text back. Use it in the same app, before you type anything else.
 - **Start at Login** opens TypoFix when you log in.
+- **Log Text and Replies** saves the text you check and the replies on this Mac. It starts on. Turn it off before checking sensitive text.
+- **View Log…** opens the correction log in TextEdit, even if logging is off.
 - **Check for Updates…** asks GitHub whether a newer TypoFix exists and tells you either way. If there is one, it offers to install it.
 - **Donate…** opens a small pop-up with a link to my GitHub Sponsors page. TypoFix is free either way.
 - **Quit TypoFix** does what it says.
@@ -116,7 +118,7 @@ Click **Later** and it stays quiet until the next version. Impatient? **Check fo
 
 ## 🔧 How it works (no magic, some plumbing)
 
-1. **It grabs your text.** Through macOS Accessibility when the app allows it. When the app does not (the ChatGPT desktop app, for one), it copies the text and puts your clipboard back the way it found it afterwards.
+1. **It grabs your text.** TypoFix normally uses macOS Accessibility. In Google Chrome and the ChatGPT desktop app it uses Copy and Paste. It restores your clipboard afterward unless you copied something else in the meantime.
 2. **It hands each line to Apple's on-device language model** with exactly one job: fix the errors, change nothing else. Not your word choice. Not your tone. Not your formatting.
 3. **It puts the corrected text back** where it found it, with your line breaks, blank lines and indentation intact.
 
@@ -126,6 +128,16 @@ All of that happens on your Mac. There is no server. I could not read your text 
 > The one thing TypoFix does ask the internet is whether a newer version exists. That request goes to GitHub and carries none of your text. Click **Update** and it downloads the new version from GitHub too.
 
 "But Sean, what if I select a sentence that tells the AI to do something?" Fair question. TypoFix tells the model to proofread and never to answer. Select "write a poem about cats" and you get "Write a poem about cats." back, with a capital letter and a period... not a poem. And if the model ever returns something wildly longer or shorter than what you wrote, TypoFix throws that answer away and keeps your line as it was.
+
+## Pressed the shortcut and nothing changed?
+
+Click the **T** and choose **View Log…**. Go to the bottom for the latest check. Each check has a short ID and a timestamp. TypoFix records what it sent to Apple Intelligence line by line, the raw reply, how long it took and any errors. An **unchanged** reply means the model sent the same text back. An empty reply, an extra line break or a large change in length means TypoFix kept your original line.
+
+**Correction accepted** means the reply passed TypoFix's checks. The next step is getting it back into the editor. TypoFix reads the field again when it can and logs whether the correction appeared, the original remained or it couldn't verify the edit. If you move the selection or switch apps while the model is working, TypoFix skips the paste. If the check stopped before reaching Apple Intelligence, look for a missing permission, an empty selection or a check already in progress.
+
+The log is plain text in `~/Library/Logs/TypoFix/Corrections.txt`. If nothing is selected, it can include the whole field. TypoFix creates the file with access limited to your account. Once it reaches 5 MiB, the next check starts a new file and keeps one previous copy as `Corrections.previous.txt`.
+
+TypoFix removes entries older than 72 hours from both files at startup, every hour while running and when you open the log. Cleanup continues when **Log Text and Replies** is off. If TypoFix is closed, cleanup resumes at the next launch. Delete both files to clear the history immediately.
 
 ## 🚫 What it won't do
 

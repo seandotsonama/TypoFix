@@ -25,6 +25,10 @@ jobs:
           plutil -lint Source/Info.plist
           iconutil -c iconset Source/AppIcon.icns -o "$RUNNER_TEMP/AppIcon.iconset"
           ls -l "$RUNNER_TEMP/AppIcon.iconset"
+      - name: Test correction logging without Apple Intelligence
+        run: |
+          swiftc -swift-version 5 -D TEST_FIX_LOG Source/main.swift Tests/FixLogTests.swift -o "$RUNNER_TEMP/TypoFixTests"
+          "$RUNNER_TEMP/TypoFixTests"
       - name: Build the app and the disk image
         run: |
           app="$PWD/data/dmg/TypoFix.app"
